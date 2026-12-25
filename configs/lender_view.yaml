@@ -1,0 +1,53 @@
+# Lender-view model: same as config.yaml but WITHOUT Lending Club pricing / listing fields
+# (grade, sub_grade, int_rate, installment, initial_list_status). Use it to score raw
+# applications that Lending Club has not priced. See docs/FEATURES.md and docs/API.md.
+
+data:
+  raw_path: data/raw/loan_data_2007_2014.csv
+  date_col: issue_d            # loan issue month, e.g. "Dec-11"
+
+target:
+  # Only loans with a final outcome are used. Current / late / in-grace loans are dropped,
+  # because we do not know yet whether they will default.
+  bad_statuses:
+    - Charged Off
+    - Default
+    - "Does not meet the credit policy. Status:Charged Off"
+  good_statuses:
+    - Fully Paid
+    - "Does not meet the credit policy. Status:Fully Paid"
+
+split:
+  # Out-of-time validation: train on older loans, tune on the next period,
+  # report on the most recent period. Mirrors how the model is used in production.
+  train_end: "2012-12-31"
+  valid_end: "2013-12-31"      # test = everything issued after this date
+
+features:
+  # Drop whole stages (see FEATURE_SOURCE in src/credit_risk/features.py) or single features.
+  # Stages: application, bureau, underwriting, lc_pricing, lc_listing.
+  # exclude_stages: [lc_pricing, lc_listing]   # "lender view": no Lending Club grade / rate
+  exclude_stages: [lc_pricing, lc_listing]
+  exclude: []
+
+model:
+  random_seed: 42
+  catboost:
+    iterations: 2000
+    learning_rate: 0.05
+    depth: 6
+    l2_leaf_reg: 5
+    early_stopping_rounds: 100
+  logistic_regression:
+    C: 0.1
+    max_iter: 2000
+
+threshold:
+  # How the approve/reject cut-off is chosen on the VALIDATION set:
+  #   max_profit -> maximise realised portfolio P&L (needs total_pymnt + funded_amnt columns)
+  #   max_f1     -> maximise F1 for the bad class
+  strategy: max_profit
+
+output:
+  model_path: models/model_lender_view.joblib
+  report_dir: reports/lender_view

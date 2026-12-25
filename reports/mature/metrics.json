@@ -1,0 +1,232 @@
+{
+  "version": "1.1.0",
+  "trained_at": "2026-12-25T19:03:41.512445+00:00",
+  "splits": [
+    {
+      "split": "train",
+      "n": 40483,
+      "bad_rate": 0.1567,
+      "from": "2007-06-01",
+      "to": "2011-12-01"
+    },
+    {
+      "split": "valid",
+      "n": 49591,
+      "bad_rate": 0.1636,
+      "from": "2012-01-01",
+      "to": "2012-12-01"
+    },
+    {
+      "split": "test",
+      "n": 71414,
+      "bad_rate": 0.2103,
+      "from": "2013-01-01",
+      "to": "2013-12-01"
+    }
+  ],
+  "threshold": {
+    "strategy": "max_profit",
+    "value": 0.37
+  },
+  "features": {
+    "n": 29,
+    "excluded_stages": [],
+    "excluded": [],
+    "dropped_never_observed": [
+      "tot_coll_amt",
+      "tot_cur_bal",
+      "total_rev_hi_lim",
+      "total_balance_to_income",
+      "revol_bal_to_limit"
+    ],
+    "used": [
+      "loan_amnt",
+      "int_rate",
+      "installment",
+      "annual_inc",
+      "dti",
+      "delinq_2yrs",
+      "inq_last_6mths",
+      "mths_since_last_delinq",
+      "open_acc",
+      "pub_rec",
+      "revol_bal",
+      "revol_util",
+      "total_acc",
+      "acc_now_delinq",
+      "collections_12_mths_ex_med",
+      "term_months",
+      "emp_length_years",
+      "credit_history_years",
+      "grade_num",
+      "sub_grade_num",
+      "loan_to_income",
+      "installment_to_monthly_income",
+      "delinquency_rate",
+      "accounts_per_credit_year",
+      "term_x_int_rate",
+      "home_ownership",
+      "verification_status",
+      "purpose",
+      "initial_list_status"
+    ]
+  },
+  "missing_values": {
+    "by_split": [
+      {
+        "feature": "mths_since_last_delinq",
+        "train": 0.6308,
+        "valid": 0.5901,
+        "test": 0.5663
+      },
+      {
+        "feature": "emp_length_years",
+        "train": 0.0258,
+        "valid": 0.0372,
+        "test": 0.0384
+      },
+      {
+        "feature": "collections_12_mths_ex_med",
+        "train": 0.0036,
+        "valid": 0.0,
+        "test": 0.0
+      },
+      {
+        "feature": "revol_util",
+        "train": 0.0022,
+        "valid": 0.0009,
+        "test": 0.0006
+      }
+    ],
+    "first_reported_quarter": {
+      "tot_coll_amt": "2012Q4",
+      "tot_cur_bal": "2012Q4",
+      "total_rev_hi_lim": "2012Q4"
+    }
+  },
+  "models": {
+    "logistic_regression": {
+      "valid": {
+        "auc": 0.6907841230511692,
+        "gini": 0.3815682461023384,
+        "ks": 0.27584880170108655,
+        "pr_auc": 0.31328404512269026,
+        "brier": 0.12718553833024016,
+        "bad_rate": 0.16357806860115748,
+        "n": 49591
+      },
+      "test": {
+        "auc": 0.6727059464713461,
+        "gini": 0.34541189294269214,
+        "ks": 0.2521484609276726,
+        "pr_auc": 0.33735151934559676,
+        "brier": 0.15785002727199243,
+        "bad_rate": 0.21029490015963256,
+        "n": 71414
+      }
+    },
+    "catboost": {
+      "valid": {
+        "auc": 0.6976146599788405,
+        "gini": 0.39522931995768107,
+        "ks": 0.28385947645473314,
+        "pr_auc": 0.32464428739237233,
+        "brier": 0.12628693246518216,
+        "bad_rate": 0.16357806860115748,
+        "n": 49591
+      },
+      "test": {
+        "auc": 0.6870383787321492,
+        "gini": 0.37407675746429847,
+        "ks": 0.27264388202629786,
+        "pr_auc": 0.3516942755626776,
+        "brier": 0.15599873156673688,
+        "bad_rate": 0.21029490015963256,
+        "n": 71414
+      },
+      "test_at_threshold": {
+        "threshold": 0.37,
+        "precision_bad": 0.42074391988555077,
+        "recall_bad": 0.19583166866426954,
+        "f1_bad": 0.2672664485641585,
+        "approval_rate": 0.9021200324866273
+      },
+      "test_portfolio_pnl": {
+        "pnl_approve_all": 15304256.624662004,
+        "pnl_with_model": 26323315.494370006,
+        "pnl_uplift": 11019058.869708002,
+        "pnl_uplift_per_loan": 154.298301029322,
+        "approved_loans": 64424,
+        "total_loans": 71414
+      },
+      "test_by_grade": [
+        {
+          "group": "A",
+          "n": 8859,
+          "bad_rate": 0.0671,
+          "auc": 0.6358,
+          "gini": 0.2715
+        },
+        {
+          "group": "B",
+          "n": 23456,
+          "bad_rate": 0.1421,
+          "auc": 0.6089,
+          "gini": 0.2177
+        },
+        {
+          "group": "C",
+          "n": 19801,
+          "bad_rate": 0.234,
+          "auc": 0.6037,
+          "gini": 0.2073
+        },
+        {
+          "group": "D",
+          "n": 11455,
+          "bad_rate": 0.299,
+          "auc": 0.5696,
+          "gini": 0.1392
+        },
+        {
+          "group": "E",
+          "n": 4861,
+          "bad_rate": 0.3631,
+          "auc": 0.5733,
+          "gini": 0.1465
+        },
+        {
+          "group": "F",
+          "n": 2487,
+          "bad_rate": 0.427,
+          "auc": 0.5673,
+          "gini": 0.1346
+        },
+        {
+          "group": "G",
+          "n": 495,
+          "bad_rate": 0.4182,
+          "auc": 0.5877,
+          "gini": 0.1754
+        }
+      ],
+      "feature_importance_top15": {
+        "term_x_int_rate": 10.0,
+        "annual_inc": 9.4,
+        "purpose": 8.18,
+        "inq_last_6mths": 7.04,
+        "sub_grade_num": 6.57,
+        "int_rate": 6.18,
+        "revol_util": 6.06,
+        "grade_num": 5.94,
+        "term_months": 5.04,
+        "revol_bal": 3.4,
+        "credit_history_years": 3.25,
+        "loan_to_income": 3.17,
+        "emp_length_years": 3.11,
+        "accounts_per_credit_year": 2.68,
+        "dti": 2.5
+      }
+    }
+  }
+}

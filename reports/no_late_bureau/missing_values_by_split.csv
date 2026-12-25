@@ -1,0 +1,5 @@
+feature,train,valid,test
+mths_since_last_delinq,0.6084,0.5663,0.497
+emp_length_years,0.0321,0.0384,0.0451
+collections_12_mths_ex_med,0.0016,0.0,0.0
+revol_util,0.0015,0.0006,0.0007
