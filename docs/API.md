@@ -1,7 +1,8 @@
 # REST API
 
 FastAPI service that scores one loan application: probability of default and approve / reject.
-Interactive docs at `http://localhost:8000/docs` once it is running.
+Interactive docs at `http://localhost:8000/docs` once it is running. The `make` commands below
+are for Linux / macOS; on Windows use the plain commands in the README (*How to run*).
 
 ## Which model, which decision
 

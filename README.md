@@ -252,10 +252,39 @@ More in [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md).
 ```bash
 git clone https://github.com/SubhaZx/credit-risk-prediction.git
 cd credit-risk-prediction
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv && source .venv/bin/activate   # Linux / macOS; Windows: see below
 make install          # pip install -r requirements-dev.txt && pip install -e .
 make test             # unit tests, a few seconds, no data download needed
 make demo             # full pipeline on synthetic data (metrics are meaningless)
+```
+
+**On Windows (PowerShell)** `make` is usually not installed, so run the same steps directly:
+
+```powershell
+git clone https://github.com/SubhaZx/credit-risk-prediction.git
+cd credit-risk-prediction
+python -m venv .venv
+.venv\Scripts\Activate.ps1      # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+pip install -r requirements-dev.txt
+pip install -e .
+pytest -q                                                            # make test
+python -m credit_risk.synthetic --output data/raw/synthetic_loans.csv   # make demo (1/2)
+python -m credit_risk.train --config configs/demo.yaml                  # make demo (2/2)
+python -m credit_risk.train --config configs/config.yaml                # make train
+python -m credit_risk.train --config configs/lender_view.yaml           # make train-lender
+uvicorn credit_risk.api:app --port 8000                                 # make serve
+$env:MODEL_PATH = "models/model_lender_view.joblib"; uvicorn credit_risk.api:app --port 8000   # make serve-lender
+```
+
+To call the API from PowerShell, open `http://localhost:8000/docs` and use *Try it out*, or:
+
+```powershell
+$body = @{ loan_amnt = 12000; term = "36 months"; int_rate = 13.5; installment = 407.2
+           grade = "C"; sub_grade = "C2"; emp_length = "5 years"; home_ownership = "RENT"
+           annual_inc = 60000; verification_status = "Verified"; issue_d = "Jan-15"
+           purpose = "debt_consolidation"; dti = 18.2; earliest_cr_line = "Mar-04"
+           open_acc = 10; revol_bal = 15000; revol_util = 55.0; total_acc = 25 } | ConvertTo-Json
+Invoke-RestMethod -Uri http://localhost:8000/predict -Method Post -ContentType "application/json" -Body $body
 ```
 
 **On real data, in Colab:** open [`notebooks/02_colab_run.ipynb`](notebooks/02_colab_run.ipynb),

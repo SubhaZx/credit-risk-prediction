@@ -1,0 +1,2 @@
+# Notebooks are documentation; count the repo's language from the Python package
+*.ipynb linguist-documentation

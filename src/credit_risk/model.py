@@ -6,6 +6,7 @@ never drift apart (no 'training-serving skew').
 
 from __future__ import annotations
 
+import inspect
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -54,7 +55,15 @@ def make_logistic_baseline(params: dict[str, Any], seed: int, numeric: list[str]
             ("cat", OneHotEncoder(handle_unknown="ignore", min_frequency=50), categorical),
         ]
     )
-    return Pipeline([("pre", pre), ("clf", LogisticRegression(**params, random_state=seed))])
+    return Pipeline([("pre", pre), ("clf", LogisticRegression(**_regularisation(params), random_state=seed))])
+
+
+def _regularisation(params: dict[str, Any]) -> dict[str, Any]:
+    """scikit-learn >= 1.10 replaces C with alpha = 1 / C; accept the config's C on any version."""
+    params = dict(params)
+    if "C" in params and "alpha" in inspect.signature(LogisticRegression).parameters:
+        params["alpha"] = 1.0 / params.pop("C")
+    return params
 
 
 @dataclass
